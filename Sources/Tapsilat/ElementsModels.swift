@@ -23,6 +23,9 @@ public struct ElementsSessionCreateRequest: Codable, Equatable, Sendable {
     public var mode: Int?
     /// Lets the buyer save the card on a pay session.
     public var saveCard: Bool?
+    /// A saved card of the order's customer, for a pay session: the card sheet shows that card and asks
+    /// only for its CVC. Cannot be combined with `saveCard: true`.
+    public var cardId: String?
 
     public init(
         purpose: String,
@@ -30,7 +33,8 @@ public struct ElementsSessionCreateRequest: Codable, Equatable, Sendable {
         userId: String? = nil,
         userEmail: String? = nil,
         mode: Int? = nil,
-        saveCard: Bool? = nil
+        saveCard: Bool? = nil,
+        cardId: String? = nil
     ) {
         self.purpose = purpose
         self.orderReferenceId = orderReferenceId
@@ -38,10 +42,12 @@ public struct ElementsSessionCreateRequest: Codable, Equatable, Sendable {
         self.userEmail = userEmail
         self.mode = mode
         self.saveCard = saveCard
+        self.cardId = cardId
     }
 }
 
-/// The card a session collected: brand, last four digits and expiry.
+/// The card a session collected: brand, last four digits and expiry. For a session created with a
+/// `cardId`, `id` is that card and `expMonth` and `expYear` are 0.
 public struct ElementsCardSummary: Codable, Equatable, Sendable {
     public static let brandVisa = "visa"
     public static let brandMastercard = "mastercard"
@@ -67,6 +73,8 @@ public struct ElementsCardSummary: Codable, Equatable, Sendable {
 }
 
 /// Why a session's last attempt failed, as its `last_error` carries it, such as `card_declined`.
+/// `card_unavailable` means the saved card was deleted after the session was created: nothing was
+/// charged and the session is `failed`.
 /// This is session data; failed requests throw `APIError`.
 public struct ElementsError: Codable, Equatable, Sendable {
     public var code: String?

@@ -143,6 +143,12 @@ unchanged from `cancelElementsSession`. Status, purpose and card brand are strin
 later still decode; compare them with the `ElementsSession.status…` and `ElementsCardSummary.brand…`
 constants.
 
+To pay with a saved card, set `cardId` on a `pay` session to a saved card of the order's customer.
+The card sheet then shows that card and asks only for its CVC. `cardId` cannot be combined with
+`saveCard: true`. On success `card.id` is that card, and `card.expMonth` and `card.expYear` are 0.
+If the card was deleted after the session was created, the session is `failed` with `lastError.code`
+`card_unavailable` and nothing was charged.
+
 `clientSecret` is returned only by `createElementsSession`. `print`, `debugPrint`, `dump` and string
 interpolation show it as `[redacted]`; `JSONEncoder` keeps it, so you can send the session to your
 app. Elements errors are thrown as `APIError` with a stable `code` (such as `elements_not_enabled` or

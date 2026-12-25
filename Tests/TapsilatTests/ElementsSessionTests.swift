@@ -60,6 +60,20 @@ final class ElementsSessionTests: XCTestCase {
         XCTAssertEqual(session.session.id, "es_test_8Kq2nV0rX4")
     }
 
+    func testCreatePaySessionSendsCardIdOnlyWhenSet() async throws {
+        StubURLProtocol.on("POST", "/api/v1/elements/sessions", reply(#"{"id":"es_test_1","client_secret":"es_test_1_secret_x"}"#))
+        var request = ElementsSessionCreateRequest(purpose: ElementsSession.purposePay, orderReferenceId: "order-ref-1", cardId: "card-1")
+
+        _ = try await api.createElementsSession(request)
+        var body = try XCTUnwrap(StubURLProtocol.last("POST", "/api/v1/elements/sessions")?.json)
+        XCTAssertEqual(body as NSDictionary, ["purpose": "pay", "order_reference_id": "order-ref-1", "card_id": "card-1"] as NSDictionary)
+
+        request.cardId = nil
+        _ = try await api.createElementsSession(request)
+        body = try XCTUnwrap(StubURLProtocol.last("POST", "/api/v1/elements/sessions")?.json)
+        XCTAssertEqual(body as NSDictionary, ["purpose": "pay", "order_reference_id": "order-ref-1"] as NSDictionary)
+    }
+
     func testCreateTokenizeSession() async throws {
         StubURLProtocol.on("POST", "/api/v1/elements/sessions", reply(
             #"{"id":"es_test_1","purpose":"tokenize","status":"requires_payment_method","user_id":"user_123","client_secret":"es_test_1_secret_x"}"#
